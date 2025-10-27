@@ -97,5 +97,10 @@ $systemctl enable --now elasticsearch
 $systemctl status elasticsearch
 ```
 
+Check status of Elasticsearch
+```
+$curl https://elk-node-01.kifarunix-demo.com:9200 --cacert /etc/elasticsearch/certs/http_ca.crt -u elastic
+```
+
 
 
