@@ -36,5 +36,5 @@ $vi /etc/rabbitmq/rabbitmq.conf
 
 loopback_users.guest = false
 
-$$sudo systemctl restart rabbitmq-server
+$sudo systemctl restart rabbitmq-server
 ```
