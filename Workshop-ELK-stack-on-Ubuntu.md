@@ -152,16 +152,6 @@ Try to edit
 * server.host: "IP"
 * server.port: 5601
 * elasticsearch.hosts: ["http://es-ip:9200"]
-
-Start Kibana
-```
-$systemctl enable --now kibana
-$systemctl restart kibana
-$systemctl status kibana
-$journalctl -u kibana.service -f
-
-Kibana has not been configured.
-Go to http://localhost:5601/?code=016090 to get started.
 ```
 
 ## 8. Generate enrollment token of Kibana from Elasticsearch server
@@ -192,7 +182,9 @@ $grep -Ev '^#|^$' /etc/kibana/kibana.yml
 
 server.port: 5601
 server.host: "128.199.190.14"
-elasticsearch.hosts: ["https://139.59.235.231:9200"]
+elasticsearch.hosts: ["http://139.59.235.231:9200"]
+elasticsearch.username: "elastic"
+elasticsearch.password: "qIF86RaQKwz1ZsQ9o6pH"
 logging:
   appenders:
     file:
@@ -208,6 +200,19 @@ pid.file: /run/kibana/kibana.pid
 xpack.encryptedSavedObjects.encryptionKey: aa744eec406966f1a783cb6f23ccc5dd
 xpack.reporting.encryptionKey: e5fe11fb0c78e3786fb466a3c4a07111
 xpack.security.encryptionKey: b257eb8f4379a45f8fa4b6d50e2ba5e5
+```
+
+## 9. Start Kibana server
+
+Start Kibana
+```
+$systemctl enable --now kibana
+$systemctl restart kibana
+$systemctl status kibana
+$journalctl -u kibana.service -f
+
+Kibana has not been configured.
+Go to http://localhost:5601/?code=016090 to get started.
 ```
 
 
