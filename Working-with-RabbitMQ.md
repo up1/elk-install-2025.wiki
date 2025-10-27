@@ -36,3 +36,11 @@ $sudo rabbitmqctl add_user <username> <password>
 $sudo rabbitmqctl set_user_tags <username> administrator # or other appropriate tags
 $sudo rabbitmqctl set_permissions -p / <username> ".*" ".*" ".*"
 ```
+
+## 2. Create pipeline on Logstash
+* Output = RabbitMQ
+  * https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-rabbitmq
+
+```
+
+```
