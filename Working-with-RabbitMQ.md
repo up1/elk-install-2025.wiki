@@ -30,11 +30,9 @@ Access to RabiitMq management
 * http://167.172.64.170:15672/
 
 
-Change config of RabbitMQ = `/etc/rabbitmq/rabbitmq.conf`
+Add new user
 ```
-$vi /etc/rabbitmq/rabbitmq.conf
-
-loopback_users.guest = false
-
-$sudo systemctl restart rabbitmq-server
+$sudo rabbitmqctl add_user <username> <password>
+$sudo rabbitmqctl set_user_tags <username> administrator # or other appropriate tags
+$sudo rabbitmqctl set_permissions -p / <username> ".*" ".*" ".*"
 ```
