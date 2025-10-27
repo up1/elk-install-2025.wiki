@@ -1,5 +1,5 @@
 # Working with RabbitMQ
-* RabbitMa
+* [RabbitMQ](https://www.rabbitmq.com/)
 * Logstash
 * Filebeat
 
