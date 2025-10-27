@@ -1,4 +1,4 @@
-## Steps to Configure ILM for Deleting Indices Older Than 7 Days
+## 1. Steps to Configure ILM for Deleting Indices Older Than 7 Days
 * To automatically delete Elasticsearch indices older than 7 days, utilize Index Lifecycle Management (ILM)
 * ILM policies define the lifecycle of an index, including when it should be deleted
 
@@ -50,3 +50,8 @@ GET _ilm/policy/delete_after_7_days
 
 
 ```
+
+## 2. Setup in Libana
+* Stack management
+  * Index Lifecycle Policies
+  * Snapshot and Restore
