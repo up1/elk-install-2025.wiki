@@ -149,13 +149,16 @@ $vi /etc/kibana/kibana.yml
 ```
 
 Try to edit
-* server.host: "E;lasticsearch IP"
+* server.host: "IP"
 * server.port: 5601
+* elasticsearch.hosts: ["http://es-ip:9200"]
 
 Start Kibana
 ```
 $systemctl enable --now kibana
+$systemctl restart kibana
 $systemctl status kibana
+$journalctl -u kibana.service -f
 
 Kibana has not been configured.
 Go to http://localhost:5601/?code=016090 to get started.
@@ -164,6 +167,47 @@ Go to http://localhost:5601/?code=016090 to get started.
 ## 8. Generate enrollment token of Kibana from Elasticsearch server
 ```
 $/usr/share/elasticsearch/bin/elasticsearch-create-enrollment-token -s kibana
+```
+
+Generate Kibana Encryption Keys
+```
+$/usr/share/kibana/bin/kibana-encryption-keys generate
+
+Settings:
+xpack.encryptedSavedObjects.encryptionKey: aa744eec406966f1a783cb6f23ccc5dd
+xpack.reporting.encryptionKey: e5fe11fb0c78e3786fb466a3c4a07111
+xpack.security.encryptionKey: b257eb8f4379a45f8fa4b6d50e2ba5e5
+```
+
+Insert these lines into Kibana config file, kibana.yml.
+```
+echo -e "xpack.encryptedSavedObjects.encryptionKey: aa744eec406966f1a783cb6f23ccc5dd
+xpack.reporting.encryptionKey: e5fe11fb0c78e3786fb466a3c4a07111
+xpack.security.encryptionKey: b257eb8f4379a45f8fa4b6d50e2ba5e5" >> /etc/kibana/kibana.yml
+```
+
+See config
+```
+$grep -Ev '^#|^$' /etc/kibana/kibana.yml
+
+server.port: 5601
+server.host: "128.199.190.14"
+elasticsearch.hosts: ["https://139.59.235.231:9200"]
+logging:
+  appenders:
+    file:
+      type: file
+      fileName: /var/log/kibana/kibana.log
+      layout:
+        type: json
+  root:
+    appenders:
+      - default
+      - file
+pid.file: /run/kibana/kibana.pid
+xpack.encryptedSavedObjects.encryptionKey: aa744eec406966f1a783cb6f23ccc5dd
+xpack.reporting.encryptionKey: e5fe11fb0c78e3786fb466a3c4a07111
+xpack.security.encryptionKey: b257eb8f4379a45f8fa4b6d50e2ba5e5
 ```
 
 
