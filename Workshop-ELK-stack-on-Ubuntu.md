@@ -128,5 +128,19 @@ LISTEN 0      4096                    *:9200            *:*    users:(("java",pi
 LISTEN 0      4096                [::1]:9300         [::]:*    users:(("java",pid=15389,fd=586))   
 ```
 
+Check log of Elasticsearch
+```
+$tail -f /var/log/elasticsearch/elasticsearch.log
+```
+
+
+
+
+
+
+
+### Reference websites
+* https://kifarunix.com/install-elk-stack-9-x-on-ubuntu-24-04/
+
 
 
