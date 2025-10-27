@@ -271,3 +271,59 @@ output {
     stdout {  }
 }
 ```
+
+## 6. CSV + Key-value data
+
+### 6.1 Data
+```
+"Oct 27, 2025 @ 10:59:41.479","SystemTime=Oct 27 03:59:41 ,Host=Card,Protocol=udp,SourceIP=10.1.12.202,SourcePort=39449,DestinationIP=192.168.131.234,DestinationPort=53,BeginTime=2025-10-27T10:59:06+07:00,EndTime=2025-10-27T10:59:06+07:00,SendPackets=1,SendBytes=71,RecievePackets=1,RecieveBytes=157,SecurityPolicy=Allow-IBS-Zone-To-Any,status=aged-out,time=1000"
+```
+
+### 6.2 Pipeline
+```
+input {
+    file {
+        path => "/Users/somkiatpuisungnoen/data/slide/elk/elk-2025/software/logstash-9.2.0-bak/sample-data/*.csv"
+        start_position => "beginning"
+    }
+}
+
+filter {
+    csv {
+        separator => ","
+        columns => [ "log_time", "data" ]
+    }
+
+    # Remove spaces before parsing
+    # mutate {
+    #     gsub => ["data", "\s+", ""]
+    # }
+
+    kv {
+        source => "data"
+        field_split => ","
+        value_split => "="
+    }
+
+    # Convert fields to appropriate data types
+    mutate {
+        convert => {
+        "SourcePort" => "integer"
+        "DestinationPort" => "integer"
+        "SendPackets" => "integer"
+        "SendBytes" => "integer"
+        "RecievePackets" => "integer"
+        "RecieveBytes" => "integer"
+        "time" => "integer"
+        }
+    }
+
+    # mutate {
+    #     remove_field => [ "message", "event"]
+    # }
+}
+
+output {
+    stdout {  }
+}
+```
