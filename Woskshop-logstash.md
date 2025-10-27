@@ -168,3 +168,16 @@ output {
     stdout { codec => rubydebug }
 }
 ```
+
+## 4. Filter with mutate
+* https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-mutate
+```
+filter {
+    json {
+        source => "message"
+    }
+    mutate {
+        add_field => { "demo" => "1234" }
+    }
+}
+```
