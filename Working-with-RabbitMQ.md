@@ -28,3 +28,13 @@ $sudo systemctl restart rabbitmq-server
 
 Access to RabiitMq management
 * http://167.172.64.170:15672/
+
+
+Change config of RabbitMQ = `/etc/rabbitmq/rabbitmq.conf`
+```
+$vi /etc/rabbitmq/rabbitmq.conf
+
+loopback_users.guest = false
+
+$$sudo systemctl restart rabbitmq-server
+```
