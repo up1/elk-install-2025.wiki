@@ -384,3 +384,105 @@ output {
     }
 }
 ```
+
+## 8. Parse Log with Exception
+
+### 8.1 Data
+```
+Oct 27, 2025 9:53:00 PM ExceptionLogExample main
+SEVERE: An error occurred while reading the file.
+java.io.FileNotFoundException: nonExistentFile.txt (No such file or directory)
+	at java.base/java.io.FileInputStream.open0(Native Method)
+	at java.base/java.io.FileInputStream.open(FileInputStream.java:216)
+	at java.base/java.io.FileInputStream.<init>(FileInputStream.java:157)
+	at java.base/java.io.FileInputStream.<init>(FileInputStream.java:111)
+	at java.base/java.io.FileReader.<init>(FileReader.java:60)
+	at ExceptionLogExample.readFile(ExceptionLogExample.java:23)
+	at ExceptionLogExample.main(ExceptionLogExample.java:14)
+Oct 27, 2025 9:53:00 PM Normal main1
+Oct 27, 2025 9:53:00 PM Normal main2
+
+```
+
+### 8.2 Pipeline
+```
+input {
+    file {
+        path => "/Users/somkiatpuisungnoen/data/slide/elk/elk-2025/software/logstash-9.2.0-bak/sample-data/error.log"
+        start_position => "beginning"
+        # Multiline at INPUT to avoid cross-worker mixing
+        codec => multiline {
+            # A new event starts when a header line like:
+            # "Oct 27, 2025 9:53:00 PM ExceptionLogExample main" appears.
+            pattern => "^(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{4} \d{1,2}:\d{2}:\d{2} (?:AM|PM)\b"
+            negate  => true
+            what    => "previous"
+            # Helps flush an event if file ends without a new header
+            auto_flush_interval => 2
+        }
+  }
+}
+
+filter {
+  # Normalize line endings, just in case
+  mutate {
+    gsub => ["message", "\r", ""]
+  }
+
+  # Parse header + level/message + optional exception + stacktrace
+  # The (?m) lets ^ and $ match start/end of each line within the multiline message.
+  grok {
+    break_on_match => true
+    match => {
+      "message" => [
+        # Full form: header line, level line, exception line, then stack frames
+        '(?m)^(?<header>%{MONTH:month} %{MONTHDAY:day}, %{YEAR:year} %{TIME:time} %{WORD:ampm} %{JAVACLASS:class} %{WORD:method})\n%{LOGLEVEL:level}: %{GREEDYDATA:log_message}\n%{JAVACLASS:exception_type}: %{GREEDYDATA:exception_message}(?:\n(?<stacktrace>(?:\tat .+\n?)+))?$',
+
+        # If there’s NO explicit "Exception:" line (rare), still capture header + level/message
+        '(?m)^(?<header>%{MONTH:month} %{MONTHDAY:day}, %{YEAR:year} %{TIME:time} %{WORD:ampm} %{JAVACLASS:class} %{WORD:method})\n%{LOGLEVEL:level}: %{GREEDYDATA:log_message}(?:\n(?<stacktrace>(?:\tat .+\n?)+))?$',
+
+        # Header only (fallback)
+        '^(?<header>%{MONTH:month} %{MONTHDAY:day}, %{YEAR:year} %{TIME:time} %{WORD:ampm} %{JAVACLASS:class} %{WORD:method})$'
+      ]
+    }
+  }
+
+  # Derive a single parseable timestamp from the header parts
+  mutate {
+    add_field => {
+      "timestamp" => "%{month} %{day}, %{year} %{time} %{ampm}"
+    }
+    # Clean up
+    remove_field => ["host","@version"]
+  }
+
+  # Convert to @timestamp
+  date {
+    match  => [ "timestamp", "MMM dd, yyyy hh:mm:ss a" ]
+    target => "@timestamp"
+    # timezone can be set if your logs are local time; example:
+    # timezone => "Asia/Bangkok"
+  }
+
+  # Optional: split stacktrace into an array of frames (keeps original too)
+  if [stacktrace] {
+    mutate {
+      add_field => { "stacktrace_raw" => "%{stacktrace}" }
+    }
+    # Extract just the "at ..." lines into an array
+    ruby {
+      code => '
+        st = event.get("stacktrace")
+        if st.is_a?(String)
+          frames = st.split("\n").select { |l| l.start_with?("\tat ") }.map { |l| l.strip }
+          event.set("stack_frames", frames) unless frames.empty?
+        end
+      '
+    }
+  }
+}
+
+output {
+    stdout {  }
+}
+```
