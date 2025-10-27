@@ -56,3 +56,46 @@ Generate an enrollment token for Elasticsearch nodes with
 ### You can start elasticsearch service by executing
  sudo systemctl start elasticsearch.service
 ```
+
+## 3. Config Elasticsearch
+```
+$cat /etc/elasticsearch/elasticsearch.yml
+$vi /etc/elasticsearch/elasticsearch.yml
+```
+
+View configuration with security
+```
+$grep -Ev '^#|^$' /etc/elasticsearch/elasticsearch.yml
+
+path.data: /var/lib/elasticsearch
+path.logs: /var/log/elasticsearch
+xpack.security.enabled: true
+xpack.security.enrollment.enabled: true
+xpack.security.http.ssl:
+  enabled: true
+  keystore.path: certs/http.p12
+xpack.security.transport.ssl:
+  enabled: true
+  verification_mode: certificate
+  keystore.path: certs/transport.p12
+  truststore.path: certs/transport.p12
+cluster.initial_master_nodes: ["es01"]
+http.host: 0.0.0.0
+```
+
+## 4. Adjust memory of JVM
+* RAM = 4g
+```
+$echo "-Xms4g -Xmx4g" > /etc/elasticsearch/jvm.options.d/jvm-heap.options
+```
+
+## 5. Start and enable Elasticsearch to run on system boot
+```
+$systemctl daemon-reload
+$systemctl enable --now elasticsearch
+
+$systemctl status elasticsearch
+```
+
+
+
