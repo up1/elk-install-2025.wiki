@@ -97,9 +97,27 @@ $systemctl enable --now elasticsearch
 $systemctl status elasticsearch
 ```
 
-Check status of Elasticsearch
+Check status of Elasticsearch with password
 ```
-$curl https://elk-node-01.kifarunix-demo.com:9200 --cacert /etc/elasticsearch/certs/http_ca.crt -u elastic
+$curl https://139.59.235.231:9200 --cacert /etc/elasticsearch/certs/http_ca.crt -u elastic
+
+{
+  "name" : "es01",
+  "cluster_name" : "elasticsearch",
+  "cluster_uuid" : "Y91_4sGYTT2dXBOHSzS8xQ",
+  "version" : {
+    "number" : "9.2.0",
+    "build_flavor" : "default",
+    "build_type" : "deb",
+    "build_hash" : "25d88452371273dd27356c98598287b669a03eae",
+    "build_date" : "2025-10-21T10:06:21.288851013Z",
+    "build_snapshot" : false,
+    "lucene_version" : "10.3.1",
+    "minimum_wire_compatibility_version" : "8.19.0",
+    "minimum_index_compatibility_version" : "8.0.0"
+  },
+  "tagline" : "You Know, for Search"
+}
 ```
 
 
