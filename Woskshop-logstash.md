@@ -327,3 +327,60 @@ output {
     stdout {  }
 }
 ```
+
+## 7. Output to Elasticsearch
+```
+input {
+    file {
+        path => "/Users/somkiatpuisungnoen/data/slide/elk/elk-2025/software/logstash-9.2.0-bak/sample-data/*.csv"
+        start_position => "beginning"
+    }
+}
+
+filter {
+    csv {
+        separator => ","
+        columns => [ "log_time", "data" ]
+    }
+
+    # Remove spaces before parsing
+    # mutate {
+    #     gsub => ["data", "\s+", ""]
+    # }
+
+    kv {
+        source => "data"
+        field_split => ","
+        value_split => "="
+    }
+
+    # Convert fields to appropriate data types
+    mutate {
+        convert => {
+        "SourcePort" => "integer"
+        "DestinationPort" => "integer"
+        "SendPackets" => "integer"
+        "SendBytes" => "integer"
+        "RecievePackets" => "integer"
+        "RecieveBytes" => "integer"
+        "time" => "integer"
+        }
+    }
+
+    # mutate {
+    #     remove_field => [ "message", "event"]
+    # }
+}
+
+output {
+    stdout {  }
+    elasticsearch {
+        hosts => ["https://127.0.0.1:9200"]
+        index => "hello-logstash"
+        ssl_enabled => true
+        user => "elastic"
+        password => "kzS*ZnCqVAwRRnDfi6*E"
+        ssl_certificate_authorities => 'http_ca.crt' # Cert from ES
+    }
+}
+```
