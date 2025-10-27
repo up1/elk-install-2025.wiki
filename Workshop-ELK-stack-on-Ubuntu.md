@@ -159,6 +159,11 @@ Try to edit
 $/usr/share/elasticsearch/bin/elasticsearch-create-enrollment-token -s kibana
 ```
 
+Generate password of user=kibana_system
+```
+$/usr/share/elasticsearch/bin/elasticsearch-reset-password -u kibana_system
+```
+
 Generate Kibana Encryption Keys
 ```
 $/usr/share/kibana/bin/kibana-encryption-keys generate
@@ -181,10 +186,11 @@ See config
 $grep -Ev '^#|^$' /etc/kibana/kibana.yml
 
 server.port: 5601
-server.host: "128.199.190.14"
-elasticsearch.hosts: ["http://139.59.235.231:9200"]
-elasticsearch.username: "elastic"
-elasticsearch.password: "qIF86RaQKwz1ZsQ9o6pH"
+server.host: "0.0.0.0"
+elasticsearch.hosts: ["https://139.59.235.231:9200"]
+elasticsearch.username: "kibana_system"
+elasticsearch.password: "xMEKZNuQGTwwC*WPp3Kl"
+elasticsearch.ssl.verificationMode: none
 logging:
   appenders:
     file:
