@@ -120,5 +120,13 @@ $curl https://139.59.235.231:9200 --cacert /etc/elasticsearch/certs/http_ca.crt 
 }
 ```
 
+Check ports in server
+```
+$ss -altnp | grep -E "9200|9300"
+LISTEN 0      4096   [::ffff:127.0.0.1]:9300            *:*    users:(("java",pid=15389,fd=587))                       
+LISTEN 0      4096                    *:9200            *:*    users:(("java",pid=15389,fd=589))                       
+LISTEN 0      4096                [::1]:9300         [::]:*    users:(("java",pid=15389,fd=586))   
+```
+
 
 
