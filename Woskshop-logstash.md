@@ -186,11 +186,12 @@ filter {
     }
     mutate {
         add_field => { "demo" => "1234" }
+        rename => { "[log][file][path]" => "my_file_path" }
         remove_field => [ "message", "event", "tags.keyword", "tags", "message.keyword" ]
     }
 }
 
 output {
-    stdout { codec => rubydebug }
+    stdout {  }
 }
 ```
