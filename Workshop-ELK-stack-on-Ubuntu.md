@@ -22,6 +22,10 @@ $echo "deb [signed-by=/usr/share/keyrings/elasticsearch-keyring.gpg] https://art
 
 $apt-get update
 $apt-get install -y apt-transport-https
+```
+
+Start Elasticsearch server
+```
 $apt-get install -y elasticsearch
 ```
 
@@ -132,6 +136,36 @@ Check log of Elasticsearch
 ```
 $tail -f /var/log/elasticsearch/elasticsearch.log
 ```
+
+## 6. Install Kibana in another server
+* Run step 1 and 2
+```
+$apt install kibana -y
+```
+
+## 7. Config Kibana
+```
+$vi /etc/kibana/kibana.yml
+```
+
+Try to edit
+* server.host: "E;lasticsearch IP"
+* server.port: 5601
+
+Start Kibana
+```
+$systemctl enable --now kibana
+$systemctl status kibana
+
+Kibana has not been configured.
+Go to http://localhost:5601/?code=016090 to get started.
+```
+
+## 8. Generate enrollment token of Kibana from Elasticsearch server
+```
+$/usr/share/elasticsearch/bin/elasticsearch-create-enrollment-token -s kibana
+```
+
 
 
 
