@@ -142,3 +142,14 @@
 }
 
 ```
+
+## 2. hello.conf
+```
+input {
+    stdin {}
+}
+
+output {
+    stdout { codec => rubydebug }
+}
+```
