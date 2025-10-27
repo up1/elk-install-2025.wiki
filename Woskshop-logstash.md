@@ -195,3 +195,75 @@ output {
     stdout {  }
 }
 ```
+
+## 5. App log
+* Unstructure log to structured log
+
+
+### 5.1 log file
+```
+2025-09-21 16:42:22,012 INFO com.BillPaymentService.dao.EdlDao [75] InquiryBalance EDL !!! [CR9Y04VRZS]
+2025-09-21 16:42:22,013 INFO com.BillPaymentService.dao.EdlDao [76] Request Time: 2025-09-21 16:42:22 [CR9Y04VRZS]
+2025-09-21 16:42:22,013 INFO com.BillPaymentService.dao.EdlDao [77] Request Message: {"consumerNo":"00091906","providerCode":"EDL_LAUNGPRABANG","userRequest":"BCELONE","exSource":"BCELONE","action":"INQ","xRef":"KLHLTI3OPCOS"} [CR9Y04VRZS]
+```
+
+### 5.2 Create new pipeline with logstash
+```
+input {
+    file {
+        path => "/Users/somkiatpuisungnoen/data/slide/elk/elk-2025/software/logstash-9.2.0-bak/sample-data/app-log.txt"
+        start_position => "beginning"
+    }
+}
+
+filter {
+    grok {
+        match => [
+            "message",
+                "^(?<log_timestamp>%{YEAR}-%{MONTHNUM}-%{MONTHDAY} %{TIME}(?:[.,]\d+)) %{LOGLEVEL:log_level} %{JAVACLASS:logger} \[%{INT:source_line}\] %{GREEDYDATA:log_body} \[%{DATA:correlation_id}\]$"
+        ]
+        tag_on_failure => ["grok_header_fail"]
+    }
+
+    # Request Time: 2025-09-21 16:42:22
+    # grok {
+    #     match => [
+    #     "log_body",
+    #     "^Request Time:\s*%{TIMESTAMP_ISO8601:request_time}$"
+    #     ]
+    #     tag_on_failure => []
+    # }
+
+    # # Request Message: {...json...}
+    grok {
+        match => [
+        "log_body",
+        "^Request Message:\s*%{GREEDYDATA:request_json}$"
+        ]
+        tag_on_failure => []
+    }
+
+    json {
+        source => "request_json"
+        target => "doc"
+    }
+
+    # # Response EDL INQ: {...json...}
+    # grok {
+    #     match => [
+    #     "log_body",
+    #     "^Response EDL INQ:\s*%{GREEDYDATA:response_json}$"
+    #     ]
+    #     tag_on_failure => []
+    # }
+
+    # # remove if grok_header_fail
+    # if "grok_header_fail" in [tags] {
+    #     drop { }
+    # }
+}
+
+output {
+    stdout {  }
+}
+```
