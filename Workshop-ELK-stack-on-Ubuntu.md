@@ -152,7 +152,7 @@ Try to edit
 * server.host: "IP"
 * server.port: 5601
 * elasticsearch.hosts: ["http://es-ip:9200"]
-```
+
 
 ## 8. Generate enrollment token of Kibana from Elasticsearch server
 ```
@@ -174,7 +174,7 @@ xpack.reporting.encryptionKey: e5fe11fb0c78e3786fb466a3c4a07111
 xpack.security.encryptionKey: b257eb8f4379a45f8fa4b6d50e2ba5e5
 ```
 
-Insert these lines into Kibana config file, kibana.yml.
+Insert these lines into Kibana config file, kibana.yml
 ```
 echo -e "xpack.encryptedSavedObjects.encryptionKey: aa744eec406966f1a783cb6f23ccc5dd
 xpack.reporting.encryptionKey: e5fe11fb0c78e3786fb466a3c4a07111
