@@ -217,6 +217,10 @@ input {
 }
 
 filter {
+    mutate {
+        gsub => [ "message", "\r", "" ]
+    }
+
     grok {
         match => [
             "message",
