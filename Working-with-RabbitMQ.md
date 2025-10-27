@@ -28,6 +28,8 @@ $sudo systemctl restart rabbitmq-server
 
 Access to RabiitMq management
 * http://167.172.64.170:15672/
+  * user=demo
+  * pass=xitgmLwmp
 
 
 Add new user
@@ -38,9 +40,60 @@ $sudo rabbitmqctl set_permissions -p / <username> ".*" ".*" ".*"
 ```
 
 ## 2. Create pipeline on Logstash
+* Input = RabbitMQ
+  * https://www.elastic.co/docs/reference/logstash/plugins/plugins-inputs-rabbitmq
 * Output = RabbitMQ
   * https://www.elastic.co/docs/reference/logstash/plugins/plugins-outputs-rabbitmq
 
+
+Pipeline 1 = `hello-rabbitmq1.conf`
+```
+input {
+    stdin {  }
+}
+
+output {
+    stdout {  }
+    rabbitmq {
+        host => "167.172.64.170"
+        port => 5672
+        user => "demo"
+        password => "xitgmLwmp"
+        exchange => "demo_exchange"
+        exchange_type => "fanout" # or direct, topic, headers
+        persistent => true # Persist messages to disk
+        durable => true
+    }
+}
 ```
 
+Pipeline 2 = `hello-rabbitmq2.conf`
 ```
+input {
+    rabbitmq {
+        host => "167.172.64.170"
+        port => 5672
+        user => "demo"
+        password => "xitgmLwmp"
+        exchange => "demo_exchange"
+        exchange_type => "fanout" # or direct, topic, headers
+
+        queue => "my_log_queue"
+        ack => true
+        durable => true
+    }
+}
+
+output {
+    stdout {  }
+}
+```
+
+Run pipelines
+```
+$./bin/logstash -f hello-rabbitmq1.conf
+$./bin/logstash -f hello-rabbitmq2.conf --path.data ./demo2/
+```
+
+Check exchange and queue in RabbitMa Management
+* http://167.172.64.170:15672/
