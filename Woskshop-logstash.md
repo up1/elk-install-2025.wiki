@@ -153,3 +153,18 @@ output {
     stdout { codec => rubydebug }
 }
 ```
+
+## 3. hello.conf
+* Input with file
+```
+input {
+    file {
+        path => "/Users/somkiatpuisungnoen/data/slide/elk/elk-2025/software/logstash-9.2.0/sample-data/*.log"
+        start_position => "beginning"
+    }
+}
+
+output {
+    stdout { codec => rubydebug }
+}
+```
