@@ -172,12 +172,25 @@ output {
 ## 4. Filter with mutate
 * https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-mutate
 ```
+input {
+    file {
+        path => "/Users/somkiatpuisungnoen/data/slide/elk/elk-2025/software/logstash-9.2.0-bak/sample-data/*.log"
+        start_position => "beginning"
+    }
+}
+
+
 filter {
     json {
         source => "message"
     }
     mutate {
         add_field => { "demo" => "1234" }
+        remove_field => [ "message", "event", "tags.keyword", "tags", "message.keyword" ]
     }
+}
+
+output {
+    stdout { codec => rubydebug }
 }
 ```
