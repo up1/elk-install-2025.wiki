@@ -155,7 +155,7 @@ output {
 ```
 
 ## 3. hello.conf
-* Input with file
+* [Input with file](https://www.elastic.co/docs/reference/logstash/plugins/plugins-inputs-file)
 ```
 input {
     file {
