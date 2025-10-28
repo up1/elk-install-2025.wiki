@@ -42,3 +42,72 @@ output {
     stdout { codec => rubydebug }
 }
 ```
+
+## 4. Improve pipeline in Logstash with filter
+```
+input {
+    beats {
+        port => "5044"
+    }
+}
+
+filter {
+  
+  grok {
+    # Nginx/Apache combined style with explicit HTTP version split
+    match => {
+      "message" => [
+        '^%{IPORHOST:client.ip} %{DATA:ident} %{DATA:auth} \[%{HTTPDATE:log.timestamp}\] "(?:%{WORD:http.request.method}|-)\s+%{URIPATHPARAM:url.original}\s+HTTP/%{NUMBER:http.version}" %{INT:http.response.status_code:int} (?:%{INT:http.response.body.bytes:int}|-) "%{DATA:http.request.referrer}" "%{DATA:user_agent.original}"$'
+      ]
+    }
+    remove_field => ["ident","auth"]
+  }
+
+  # Normalize timestamp into @timestamp
+  date {
+    match  => ["[log][timestamp]", "dd/MMM/YYYY:HH:mm:ss Z"]
+    target => "@timestamp"
+  }
+
+  # Parse user agent
+  useragent {
+    source => "[user_agent][original]"
+    target => "user_agent"
+  }
+
+  # Derive convenient fields
+  mutate {
+    rename => {
+      "[url][original]" => "url.path"           # path+query
+    }
+    convert => {
+      "[http][response][status_code]" => "integer"
+      "[http][response][body][bytes]"  => "integer"
+      "[network][bytes]"               => "integer"
+    }
+  }
+
+  # If referrer is "-", null it out for cleanliness
+  if [http][request][referrer] == "-" {
+    mutate { remove_field => "[http][request][referrer]" }
+  }
+
+  mutate {
+    remove_field => ["message","ephemeral_id", "log", "host", "@version", "ecs", "input", "event"]
+  }
+
+  # Optional: compute outcome (success vs error)
+#   if [http][response][status_code] >= 500 {
+#     mutate { add_field => { "event.outcome" => "failure" } }
+#   } else if [http][response][status_code] >= 400 {
+#     mutate { add_field => { "event.outcome" => "failure" } }
+#   } else {
+#     mutate { add_field => { "event.outcome" => "success" } }
+#   }
+
+}
+
+output {
+    stdout { codec => rubydebug }
+}
+```
