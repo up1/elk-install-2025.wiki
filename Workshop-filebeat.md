@@ -22,3 +22,8 @@ filebeat.inputs:
 output.console:
   pretty: true
 ```
+
+Run
+```
+$filebeat -e -c filebeat.yml -d "publish"
+```
