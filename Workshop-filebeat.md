@@ -6,7 +6,7 @@
 10.0.0.5 - - [28/Oct/2025:14:12:45 +0000] "GET /dashboard HTTP/1.1" 302 1234 "https://app.example.com/" "Mozilla/5.0 (Windows NT 10.0)"
 ```
 
-## 2. File beat pipeline
+## 2. File beat pipeline (filebeat.yml)
 ```
 filebeat.inputs:
  - type: filestream
