@@ -18,12 +18,27 @@ filebeat.inputs:
     enabled: false
     offset: 0
     length: 1024
-
-output.console:
-  pretty: true
+output.logstash:
+  hosts: ["localhost:5044"]
+#output.console:
+#  pretty: true
 ```
 
 Run
 ```
 $filebeat -e -c filebeat.yml -d "publish"
+```
+
+## 3. Create pipeline in Logstash
+
+```
+input {
+    beats {
+        port => "5044"
+    }
+}
+
+output {
+    stdout { codec => rubydebug }
+}
 ```
